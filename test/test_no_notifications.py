@@ -21,11 +21,8 @@ class NoNotificationTest(unittest.TestCase):
             with self.subTest(library=name):
                 self.assertNotIn(name, requirements)
 
-    def test_quote_done_shows_real_count_and_my_page_link(self):
+    def test_privacy_notice_does_not_promise_notifications(self):
         source = (ROOT / "app_pages/founder.py").read_text(encoding="utf-8")
-        self.assertIn("ss.quote_done = len(created)", source)
-        self.assertIn("곳에 견적 문의가 접수됐어요", source)
-        self.assertIn("마이페이지에서 진행 상황 보기", source)
         self.assertNotIn("응답 알림", source)
 
 

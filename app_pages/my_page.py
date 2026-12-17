@@ -24,12 +24,16 @@ def remove_plan(plan_id: str) -> None:
 
 ui.page_header("마이페이지", "회원가입 없는 데모라 이번 접속(세션) 동안만 보관돼요. 기획안은 .md 파일로 내려받아 두세요.")
 
-plans_tab, styles_tab, vendors_tab, inquiries_tab = st.tabs([
+TAB_LABELS = [
     f":material/bookmark: 저장한 기획안 ({len(ss.saved_plans)})",
     f":material/palette: 저장한 스타일 ({len(ss.saved_styles)})",
     f":material/favorite: 관심 업체 ({len(ss.favorites)})",
     f":material/mail: 견적 문의 ({len(ss.inquiries)})",
-])
+]
+# 접수 완료 창의 '마이페이지로 가기'로 왔으면 '견적 문의' 탭을 바로 연다 (한 번만)
+open_inquiries = ss.pop("my_page_tab", None) == "inquiries"
+just_sent = ss.pop("just_sent", None)
+plans_tab, styles_tab, vendors_tab, inquiries_tab = st.tabs(TAB_LABELS, default=TAB_LABELS[3] if open_inquiries else None)
 
 with plans_tab:
     if not ss.saved_plans:
@@ -85,8 +89,9 @@ with vendors_tab:
 with inquiries_tab:
     if not ss.inquiries:
         st.info("보낸 견적 문의가 없어요. 기획안을 만들고 업체를 담은 뒤 문의해 보세요.", icon=":material/mail:")
-    for inquiry in reversed(ss.inquiries):
-        ui.inquiry_card(inquiry)
+    # 최신순: 방금 보낸 문의가 맨 위에 온다
+    for inquiry in sorted(reversed(ss.inquiries), key=lambda i: i["group_id"] != just_sent):
+        ui.inquiry_card(inquiry, fresh=bool(just_sent) and inquiry["group_id"] == just_sent)
     if ss.inquiries:
         st.markdown(":gray[데모에서는 '업체 센터' 화면에서 업체 입장으로 문의를 수락해 볼 수 있어요. 진행 상황은 이 화면에서 확인하세요.]")
 ui.demo_notice()

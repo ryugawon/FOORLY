@@ -109,7 +109,6 @@ def open_quote(note: str = "") -> None:
 
     견적 요청함이 비어 있으면 지금 분야의 맞춤 업체 상위 3곳을 담는다. 보내기는 고객이 동의 후 직접 누른다.
     """
-    ss.pop("quote_done", None)  # 지난 접수 완료 안내는 새 문의를 열면 지운다
     ss.auto_picked = not ss.cart
     ss.cart = backend.auto_cart(ss.plan, ss.cart, ss.vendor_category)
     ss.q_message = mock_ai.summarize_request(ss.plan, ss.layout_index, note)
@@ -169,11 +168,13 @@ def vendor_card(v: dict[str, Any], key: str, rank: int | None = None, image: boo
 # ---------------------------------------------------------------------------
 # 견적 문의
 # ---------------------------------------------------------------------------
-def inquiry_card(inquiry: dict[str, Any]) -> None:
-    """보낸 견적 문의 한 건: 업체, 진행 상태(신규→응답→상담→계약), 연락처 전달 여부."""
+def inquiry_card(inquiry: dict[str, Any], fresh: bool = False) -> None:
+    """보낸 견적 문의 한 건: 업체, 진행 상태(신규→응답→상담→계약), 연락처 전달 여부. fresh면 '방금 보낸 문의' 표시."""
     current = backend.INQUIRY_STATUSES.index(inquiry["status"])
     with st.container(border=True):
         with st.container(horizontal=True, vertical_alignment="center"):
+            if fresh:
+                st.badge("방금 보낸 문의", icon=":material/fiber_new:", color="green")
             st.markdown(f"**{inquiry['vendor_name']}** · {inquiry['vendor_category']}")
             for i, status in enumerate(backend.INQUIRY_STATUSES):
                 if i == current:

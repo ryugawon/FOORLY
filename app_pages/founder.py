@@ -160,7 +160,8 @@ def progress_steps() -> None:
             st.button(f"{len(ss.cart)}곳에 견적 문의하기", type="primary", icon=":material/send:", on_click=ui.open_quote,
                       key="step_quote")
         else:
-            st.page_link(ui.MY_PAGE, label="문의 완료 · 마이페이지에서 진행 상황 보기", icon=":material/person:")
+            if st.button("문의 완료 · 마이페이지에서 진행 상황 보기", icon=":material/person:", key="step_my_page"):
+                go_to_inquiries()
 
 
 # ---------------------------------------------------------------------------
@@ -206,8 +207,28 @@ def quote_dialog() -> None:
     ss.cart = []
     names = ", ".join(i["vendor_name"] for i in created)
     say(f"{names}에 기획안을 첨부해 견적 문의를 보냈어요. 업체가 수락했는지는 마이페이지에서 확인하세요.", "견적 문의")
-    ss.quote_done = len(created)  # 실제로 접수된 업체 수
+    ss.quote_receipt = backend.quote_receipt(created)  # 실제로 접수된 업체만
+    ss.show_receipt = True  # 견적 문의 창을 닫은 다음 실행에서 완료 창을 한 번만 연다
     st.rerun()
+
+
+def go_to_inquiries(group_id: str | None = None) -> None:
+    """마이페이지의 '견적 문의' 탭을 열고, 방금 보낸 문의를 표시한다."""
+    ss.my_page_tab = "inquiries"
+    ss.just_sent = group_id
+    st.switch_page(ui.MY_PAGE)
+
+
+@st.dialog("견적 문의가 접수됐어요", icon=":material/check_circle:")
+def receipt_dialog(receipt: dict) -> None:
+    """접수 완료 창. 고객 이름·휴대폰 번호는 보여 주지 않는다."""
+    st.markdown(f"**{receipt['count']}곳**에 견적 문의를 보냈어요. 업체가 수락했는지는 마이페이지에서 확인하세요.")
+    st.markdown("**접수된 업체**\n" + "\n".join(f"- {name}" for name in receipt["vendors"]))
+    st.markdown("**요약**\n" + "\n".join(f"- {label}: {value}" for label, value in receipt["summary"]))
+    if st.button("마이페이지로 가기", type="primary", icon=":material/person:", width="stretch", key="receipt_my_page"):
+        go_to_inquiries(receipt["group_id"])
+    if st.button("계속 둘러보기", type="tertiary", width="stretch", key="receipt_close"):
+        st.rerun()
 
 
 # 인테리어 영감에서 '이 스타일로 기획'을 누르고 왔으면, 조건이 다 있을 때 바로 새 기획안을 만든다
@@ -260,10 +281,6 @@ with main_col:
         with st.container(key="section_nav"):
             st.markdown(":gray[바로가기]&nbsp;&nbsp;" + " ".join(f"[{name}](#{anchor})" for name, anchor in SECTIONS))
     progress_steps()
-    if count := ss.get("quote_done"):
-        with st.container(border=True, key="quote_done_box"):
-            st.success(f"**{count}곳에 견적 문의가 접수됐어요**", icon=":material/check_circle:")
-            st.page_link(ui.MY_PAGE, label="마이페이지에서 진행 상황 보기", icon=":material/person:")
     if ss.plan is not None:
         st.subheader("AI 대화", anchor="chat")
     with st.container(height=350, key="chat_area", autoscroll=True):
@@ -433,10 +450,14 @@ st.html('<style>[data-testid="stColumn"]:has(.st-key-foori){position:sticky;top:
         'border-radius:999px;background:#FFF;color:#26392F!important;text-decoration:none!important;font-weight:600;'
         'font-size:.88rem;transition:background .15s,color .15s,border-color .15s}'
         '.st-key-section_nav a:hover{background:#26392F;border-color:#26392F;color:#F7F5F0!important}'
-        'h3[id]{scroll-margin-top:8rem}</style>')
+        'h3[id]{scroll-margin-top:8rem}'
+        # 창 제목은 낱말 단위로 줄바꿈 (휴대폰에서 '접수됐어 / 요'처럼 끊기지 않게)
+        '[role="dialog"] h2, [role="dialog"] h2 p{word-break:keep-all;overflow-wrap:anywhere}</style>')
 
-if ss.pop("show_quote", False):
+if ss.pop("show_quote", False):  # 창은 한 번에 하나만: 견적 문의 창이 우선
     quote_dialog()
+elif ss.pop("show_receipt", False) and ss.get("quote_receipt"):
+    receipt_dialog(ss.quote_receipt)
 
 # ---------------------------------------------------------------------------
 # 입력창 (화면 맨 아래에 고정)

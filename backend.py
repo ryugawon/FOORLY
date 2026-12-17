@@ -313,6 +313,20 @@ def attachment_labels(att: dict[str, Any]) -> list[str]:
 # 견적 문의
 # ---------------------------------------------------------------------------
 
+
+def quote_receipt(created: list[dict[str, Any]]) -> dict[str, Any]:
+    """접수 완료 창에 보여 줄 내용. 실제로 접수된 업체만 세고, 고객 이름·휴대폰 번호는 넣지 않는다."""
+    if not created:
+        raise ValueError("접수된 문의가 없어요.")
+    att = created[0]["plan"]
+    return {
+        "count": len(created),
+        "group_id": created[0]["group_id"],
+        "vendors": [f"{i['vendor_name']} · {i['vendor_category']}" for i in created],
+        "summary": [("업종", att["business_type"]), ("평수", f"{att['size_pyeong']}평"),
+                    ("예산", mock_ai.format_manwon(att["budget_manwon"])), ("스타일", att["style"])],
+    }
+
 _PHONE_RE = re.compile(r"^01[016789]-?\d{3,4}-?\d{4}$")
 
 
