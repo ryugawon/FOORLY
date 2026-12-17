@@ -1,0 +1,9 @@
+# 비밀 키는 깃허브에 올리지 않는다
+.streamlit/secrets.toml
+__pycache__/
+.env
+.env.*
+!.env.example
+/secrets.toml
+.data/
+

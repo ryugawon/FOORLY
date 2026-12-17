@@ -1,0 +1,44 @@
+# FOORLY 브랜드 테마 (기획서 표지 기준: 딥 그린 · 웜 브라운 · 크림)
+[theme]
+base = "light"
+primaryColor = "#26392F"
+backgroundColor = "#F7F5F0"
+secondaryBackgroundColor = "#EEE7DC"
+textColor = "#16201B"  # 본문 대비 15:1
+linkColor = "#7A5C3E"
+borderColor = "#DDD5C8"
+baseRadius = "0.75rem"
+buttonRadius = "0.6rem"
+# 본문: Noto Sans KR / 제목: Montserrat(영문) + Noto Sans KR(한글)
+font = "'Noto Sans KR':https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap, sans-serif"
+headingFont = "Montserrat:https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&display=swap, 'Noto Sans KR', sans-serif"
+headingFontWeights = [700, 700, 700, 600, 600, 600]
+headingFontSizes = ["2.4rem", "1.55rem", "1.25rem", "1.1rem", "1rem", "0.9rem"]
+# 가독성: 본문 17px(한글 기준 편안한 크기), 숫자 카드는 과하게 크지 않게
+baseFontSize = 17
+metricValueFontSize = "1.9rem"
+metricValueFontWeight = 700
+showSidebarBorder = false
+# 배지·알림 색을 브랜드 톤으로
+greenColor = "#3F6B52"
+blueColor = "#3F5A6B"
+orangeColor = "#A0612B"
+violetColor = "#6B5A7A"
+grayColor = "#5C574F"  # 보조 글자 대비: 배경 6.6:1, 카드 5.8:1
+chartCategoricalColors = ["#26392F", "#C9B79C", "#5E7A6A", "#A68A6D", "#7A5C3E", "#3F5A4C"]
+dataframeHeaderBackgroundColor = "#E6DDCF"
+
+# 사이드바: 기획서 카드처럼 딥 그린 바탕 + 크림 글자
+[theme.sidebar]
+backgroundColor = "#26392F"
+secondaryBackgroundColor = "#31483C"
+textColor = "#F3EEE4"
+borderColor = "#4A6253"
+primaryColor = "#8A6440"
+linkColor = "#E4CFA8"
+codeBackgroundColor = "#31483C"
+codeTextColor = "#F3EEE4"
+
+# 화면을 단순하게: 상단 툴바의 개발자 메뉴(Deploy 등) 숨김
+[client]
+toolbarMode = "minimal"
