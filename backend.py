@@ -452,6 +452,15 @@ def _purge_expired_chat_records(connection: sqlite3.Connection) -> None:
     connection.execute("DELETE FROM chat_records WHERE created_at < ?", (cutoff,))
 
 
+# 전화번호(휴대폰·지역번호)는 끝 4자리만 남기고 가려서 저장한다: 010-1234-5678 → 010-****-5678
+_PHONE_IN_TEXT = re.compile(r"(?<!\d)(0\d{1,2}|\+82[ -]?\d{1,2})([ .-]?)(\d{3,4})([ .-]?)(\d{4})(?!\d)")
+
+
+def mask_phone_numbers(text: str) -> str:
+    """대화 기록에 남기기 전에 문장 속 전화번호를 가린다."""
+    return _PHONE_IN_TEXT.sub(lambda m: f"{m[1]}{m[2] or '-'}****{m[4] or '-'}{m[5]}", text)
+
+
 def record_chat_turn(session_id: str, channel: str, question: str, answer: str) -> int:
     """Persist one consented question-and-answer pair; expired records are removed on write."""
     if not session_id.strip():
@@ -475,8 +484,8 @@ def record_chat_turn(session_id: str, channel: str, question: str, answer: str) 
                 (
                     session_id,
                     channel,
-                    question,
-                    answer,
+                    mask_phone_numbers(question),
+                    mask_phone_numbers(answer),
                     datetime.now(timezone.utc).isoformat(timespec="seconds"),
                 ),
             )

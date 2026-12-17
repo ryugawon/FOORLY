@@ -34,6 +34,15 @@ class ChatHistoryTest(unittest.TestCase):
         self.assertEqual(records[0]["answer"], "답변")
         self.assertTrue(records[0]["created_at"].endswith("+00:00"))
 
+    def test_phone_numbers_are_masked_before_saving(self):
+        backend.record_chat_turn("session-a", "foori", "제 번호는 010-1234-5678이고 매장은 02 345 6789예요",
+                                 "01098765432로 연락드릴 수 있게 업체에 전할게요")
+        record = backend.get_chat_records()[0]
+        self.assertEqual(record["question"], "제 번호는 010-****-5678이고 매장은 02 **** 6789예요")
+        self.assertEqual(record["answer"], "010-****-5432로 연락드릴 수 있게 업체에 전할게요")
+        for text in ("예산 3000만 원, 30평", "2026-12-17 상담", "면적 20000000"):
+            self.assertEqual(backend.mask_phone_numbers(text), text)
+
     def test_deletes_only_the_requested_session_records(self):
         backend.record_chat_turn("session-a", "foori", "질문 A", "답변 A")
         backend.record_chat_turn("session-b", "recommendation", "질문 B", "답변 B")
