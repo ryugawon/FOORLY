@@ -109,6 +109,7 @@ def open_quote(note: str = "") -> None:
 
     견적 요청함이 비어 있으면 지금 분야의 맞춤 업체 상위 3곳을 담는다. 보내기는 고객이 동의 후 직접 누른다.
     """
+    ss.pop("quote_done", None)  # 지난 접수 완료 안내는 새 문의를 열면 지운다
     ss.auto_picked = not ss.cart
     ss.cart = backend.auto_cart(ss.plan, ss.cart, ss.vendor_category)
     ss.q_message = mock_ai.summarize_request(ss.plan, ss.layout_index, note)

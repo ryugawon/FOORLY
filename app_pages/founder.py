@@ -186,7 +186,7 @@ def quote_dialog() -> None:
         phone = c2.text_input("휴대폰 번호", placeholder="010-1234-5678", key="q_phone")
         with st.expander("개인정보 수집·이용 안내"):
             st.markdown(
-                "- 수집 항목: 이름, 휴대폰 번호\n- 이용 목적: 선택한 업체의 견적·상담 연락, 응답 알림 발송\n"
+                "- 수집 항목: 이름, 휴대폰 번호\n- 이용 목적: 선택한 업체의 견적·상담 연락\n"
                 "- 보유 기간: 상담 종료 후 6개월\n- 업체에는 문의를 **수락한 뒤에만** 연락처가 공개됩니다.\n\n"
                 "동의하지 않으면 연락처를 저장하지 않으며 문의도 접수되지 않습니다."
             )
@@ -205,7 +205,8 @@ def quote_dialog() -> None:
         backend.log_event(ss.events, "inquiry_submitted", plan_id=ss.plan_id, vendor_id=inquiry["vendor_id"])
     ss.cart = []
     names = ", ".join(i["vendor_name"] for i in created)
-    say(f"{names}에 기획안을 첨부해 견적 문의를 보냈어요. 업체가 수락하면 알림톡으로 알려 드릴게요.", "견적 문의")
+    say(f"{names}에 기획안을 첨부해 견적 문의를 보냈어요. 업체가 수락했는지는 마이페이지에서 확인하세요.", "견적 문의")
+    ss.quote_done = len(created)  # 실제로 접수된 업체 수
     st.rerun()
 
 
@@ -259,6 +260,10 @@ with main_col:
         with st.container(key="section_nav"):
             st.markdown(":gray[바로가기]&nbsp;&nbsp;" + " ".join(f"[{name}](#{anchor})" for name, anchor in SECTIONS))
     progress_steps()
+    if count := ss.get("quote_done"):
+        with st.container(border=True, key="quote_done_box"):
+            st.success(f"**{count}곳에 견적 문의가 접수됐어요**", icon=":material/check_circle:")
+            st.page_link(ui.MY_PAGE, label="마이페이지에서 진행 상황 보기", icon=":material/person:")
     if ss.plan is not None:
         st.subheader("AI 대화", anchor="chat")
     with st.container(height=350, key="chat_area", autoscroll=True):

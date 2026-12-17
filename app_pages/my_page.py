@@ -88,5 +88,5 @@ with inquiries_tab:
     for inquiry in reversed(ss.inquiries):
         ui.inquiry_card(inquiry)
     if ss.inquiries:
-        st.markdown(":gray[데모에서는 '업체 센터' 화면에서 업체 입장으로 문의를 수락해 볼 수 있어요. 실제 알림톡은 보내지 않아요.]")
+        st.markdown(":gray[데모에서는 '업체 센터' 화면에서 업체 입장으로 문의를 수락해 볼 수 있어요. 진행 상황은 이 화면에서 확인하세요.]")
 ui.demo_notice()
